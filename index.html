@@ -1,0 +1,799 @@
+﻿
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ООО "Utech" — Контроль стадий строительства</title>
+<style>
+:root{
+  --bg:#070b12;
+  --bg2:#0f1623;
+  --panel:#161c27;
+  --panel2:#1b2230;
+  --panel3:#0d131d;
+  --text:#ffffff;
+  --muted:#c0c8d6;
+  --line:#3a4250;
+  --line-soft:rgba(255,255,255,.10);
+  --acc:#e8edf7;
+  --acc2:#ffffff;
+  --acc3:#aeb7c8;
+  --ok:#34d399;
+  --warn:#f59e0b;
+  --danger:#fb7185;
+  --shadow:0 18px 46px rgba(0,0,0,.52);
+  --shadow2:0 32px 100px rgba(0,0,0,.68);
+  --glow:0 0 0 1px rgba(255,255,255,.12),0 0 36px rgba(255,255,255,.06);
+  --acc-glow:0 0 0 1px rgba(255,255,255,.18),0 0 30px rgba(255,255,255,.10);
+  --r:26px;
+  --r2:18px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Segoe UI","Trebuchet MS","Arial Narrow",sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at top left,rgba(255,255,255,.05),transparent 18%),
+    radial-gradient(circle at right 10% top 10%,rgba(255,255,255,.07),transparent 14%),
+    radial-gradient(circle at left 25% bottom 15%,rgba(255,255,255,.035),transparent 18%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before,
+body::after{
+  content:"";
+  position:fixed;
+  pointer-events:none;
+  z-index:0;
+  filter:blur(12px);
+}
+body::before{
+  width:340px;height:340px;left:-90px;top:140px;
+  background:radial-gradient(circle,rgba(255,255,255,.07),transparent 62%);
+}
+body::after{
+  width:440px;height:440px;right:-100px;top:80px;
+  background:radial-gradient(circle,rgba(255,255,255,.08),transparent 65%);
+}
+
+button,input,select,textarea{font:inherit}
+button{
+  cursor:pointer;
+  border:0;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease,filter .18s ease;
+}
+button:hover{transform:translateY(-1px)}
+button:active{transform:translateY(0) scale(.985)}
+button:disabled{opacity:.42;cursor:not-allowed;transform:none;filter:saturate(.6)}
+
+.app{
+  position:relative;
+  z-index:1;
+  max-width:1680px;
+  margin:0 auto;
+  padding:28px;
+}
+
+.shell{
+  display:grid;
+  grid-template-columns:92px minmax(0,1fr);
+  gap:18px;
+  align-items:start;
+}
+
+.content{min-width:0}
+
+.sidebar{
+  position:sticky;
+  top:20px;
+  min-height:calc(100vh - 40px);
+  padding:14px 12px;
+  border-radius:34px;
+  background:
+    linear-gradient(180deg,rgba(23,28,39,.98),rgba(12,16,24,.98));
+  border:1px solid var(--line-soft);
+  box-shadow:var(--shadow2), inset 0 1px 0 rgba(255,255,255,.03);
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  gap:16px;
+}
+
+.side-brand{
+  width:56px;height:56px;margin:0 auto;
+  display:grid;place-items:center;
+  border-radius:20px;
+  background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04));
+  color:#fff;
+  font-weight:900;
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:var(--glow);
+}
+
+.side-nav,.side-bottom{
+  display:grid;
+  gap:10px;
+}
+
+.side-nav{
+  position:relative;
+}
+
+.side-nav::before{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:8px;
+  bottom:8px;
+  width:1px;
+  transform:translateX(-50%);
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.08),transparent);
+}
+
+.side-btn{
+  width:100%;
+  min-height:54px;
+  border-radius:18px;
+  background:transparent;
+  border:1px solid transparent;
+  color:#d1d5db;
+  display:grid;
+  place-items:center;
+}
+
+.side-btn.active,
+.side-btn:hover{
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border-color:rgba(255,255,255,.12);
+  box-shadow:var(--glow);
+}
+
+.topbar,.panel,.hero,.stat,.modal-card{
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,.06),transparent 28%),
+    linear-gradient(180deg,rgba(23,28,39,.92),rgba(14,20,30,.98));
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.05), inset 0 0 36px rgba(255,255,255,.02);
+}
+
+.topbar{
+  position:sticky;
+  top:12px;
+  z-index:40;
+  display:grid;
+  grid-template-columns:minmax(320px,1fr) auto;
+  gap:16px;
+  align-items:center;
+  padding:18px 22px;
+  border-radius:32px;
+  box-shadow:var(--shadow2);
+}
+
+.brand{display:flex;align-items:center;gap:16px}
+
+.helmet{
+  width:60px;height:56px;position:relative;flex:0 0 auto;
+}
+.helmet::before{
+  content:"";
+  position:absolute;
+  inset:10px 4px 12px;
+  background:linear-gradient(180deg,#f8fbff,#cad2df);
+  border-radius:30px 30px 18px 18px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 0 22px rgba(255,255,255,.18);
+}
+.helmet::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:10px;height:10px;
+  background:#81899a;
+  border-radius:999px;
+}
+.helmet i,.helmet b{
+  position:absolute;display:block;background:rgba(255,255,255,.45);
+}
+.helmet i{left:26px;top:8px;width:8px;height:28px;border-radius:999px}
+.helmet b{left:10px;right:10px;top:24px;height:6px;border-radius:999px}
+
+.brand-title{display:flex;align-items:center;gap:10px}
+.brand h1{margin:0;font-size:1.35rem;letter-spacing:.02em}
+.brand p{margin:4px 0 0;color:var(--muted)}
+
+.section-tabs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px solid rgba(255,255,255,.06);
+}
+
+.section-tabs button{
+  min-height:38px;
+  padding:0 16px;
+  border-radius:14px;
+  background:transparent;
+  color:var(--muted);
+  border:1px solid transparent;
+}
+
+.section-tabs button.active,
+.section-tabs button:hover{
+  color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));
+  border-color:rgba(255,255,255,.18);
+  box-shadow:var(--glow);
+}
+
+.profile-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:6px 8px 6px 6px;
+  border-radius:999px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.08);
+}
+
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+  color:#fff;font-weight:800;
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:var(--glow);
+}
+
+.icon{width:18px;height:18px;display:inline-block;vertical-align:middle}
+
+.head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
+
+.head h3,.panel h3,.modal-card h3{
+  margin:0;
+  font-size:1.05rem;
+  letter-spacing:.01em;
+}
+
+.head-actions,.toolbar,.chips,.seg,.row,.pager,.stat-label,.welcome-actions{
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+}
+
+.pager{
+  justify-content:flex-end;
+  padding-top:14px;
+}
+
+.chip,.badge,.prio,.sync{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:34px;padding:0 12px;
+  border-radius:999px;
+  background:rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.10);
+  color:#f8fafc;font-size:.88rem;
+}
+
+.sync.ok{color:var(--ok)}
+.sync.wait{color:var(--warn)}
+.sync.err{color:var(--danger)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:42px;padding:0 16px;
+  border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+  color:#fff;
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 8px 20px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+.btn.primary{
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));
+  color:#fff;
+  border-color:rgba(255,255,255,.18);
+  box-shadow:var(--glow);
+}
+
+.btn.warn{
+  background:#1d2635;color:#fff;
+  border-color:rgba(255,255,255,.14);
+}
+
+.btn.danger{
+  background:#1d1f2a;color:var(--danger);
+  border-color:rgba(251,113,133,.18);
+}
+
+.seg{
+  padding:4px;
+  background:#111827;
+  border-radius:999px;
+  border:1px solid #374151;
+}
+
+.seg button{
+  min-height:34px;padding:0 12px;border-radius:999px;
+  background:transparent;color:var(--muted);
+}
+
+.seg button.active{
+  background:rgba(255,255,255,.10);
+  color:#fff;
+  box-shadow:var(--glow);
+}
+
+.hero-wrap{
+  display:grid;
+  grid-template-columns:1.3fr .95fr;
+  gap:18px;
+  margin:18px 0;
+}
+
+.hero,.panel,.modal-card{
+  border-radius:var(--r);
+  padding:22px;
+}
+
+.hero{
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:22px;
+  position:relative;
+  overflow:hidden;
+}
+
+.hero::before{
+  content:"";
+  position:absolute;
+  right:-30px;top:-50px;width:260px;height:260px;
+  background:radial-gradient(circle,rgba(255,255,255,.08),transparent 66%);
+}
+
+.kpi{
+  padding:18px;border-radius:22px;
+  background:radial-gradient(circle at top right,rgba(255,255,255,.08),transparent 30%),linear-gradient(180deg,#1a2130,#121925);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:var(--glow);
+}
+
+.kpi strong,.stat strong{
+  display:block;
+  font-size:1.95rem;
+  margin-bottom:8px;
+  color:#fff;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:18px;
+  margin-bottom:18px;
+}
+
+.stat{
+  padding:18px;
+  border-radius:24px;
+  position:relative;
+  overflow:hidden;
+}
+
+.stat::before{
+  content:"";
+  position:absolute;
+  inset:1px;
+  border-radius:22px;
+  pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);
+}
+
+.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow2),var(--glow)}
+
+.stat-label{
+  color:var(--muted);
+  margin-bottom:12px;
+}
+
+.stat-label .icon{
+  color:#fff;
+}
+
+.muted{color:var(--muted)}
+
+.workspace{
+  display:grid;
+  grid-template-columns:minmax(0,1.8fr) minmax(340px,.92fr);
+  gap:18px;
+}
+
+.table-panel{overflow:hidden}
+
+.filters{
+  display:grid;
+  grid-template-columns:1.4fr repeat(5,minmax(0,1fr));
+  gap:12px;
+  padding:16px;
+  border-radius:20px;
+  background:rgba(17,24,39,.72);
+  border:1px solid #374151;
+  margin-bottom:14px;
+}
+
+.field{display:grid;gap:7px}
+.field label{font-size:.84rem;color:var(--muted)}
+
+input,select,textarea{
+  width:100%;
+  padding:11px 13px;
+  border-radius:14px;
+  border:1px solid #374151;
+  background:#0f1724;
+  color:#fff;
+  outline:0;
+}
+
+textarea{min-height:92px;resize:vertical}
+
+input:focus,select:focus,textarea:focus{
+  border-color:rgba(255,255,255,.28);
+  box-shadow:0 0 0 4px rgba(255,255,255,.08);
+}
+
+.wrap{
+  overflow:auto;
+  border:1px solid #374151;
+  border-radius:20px;
+  background:rgba(17,24,39,.88);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+
+table{
+  width:100%;
+  min-width:1960px;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:.94rem;
+}
+
+th,td{
+  padding:12px;
+  border-bottom:1px solid #374151;
+  text-align:left;
+  vertical-align:top;
+  color:#f9fafb;
+}
+
+thead th{
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:#111827;
+  color:#d1d5db;
+  font-size:.8rem;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+
+.sortable{cursor:pointer;user-select:none}
+.sortable::after{content:attr(data-o);margin-left:6px;font-size:.72rem}
+
+tbody tr{transition:transform .18s ease,box-shadow .18s ease}
+tbody tr:hover{transform:translateY(-1px)}
+tbody tr:hover td{background:#141c2b}
+tbody tr.over td{background:#261f11}
+tbody tr.problem{box-shadow:inset 4px 0 0 var(--acc)}
+
+.stack,.side,.docs,.chat,.hist,.thumbs,.zones,.reports,.welcome-grid,.welcome-list{
+  display:grid;
+  gap:10px;
+}
+
+.stack{min-width:150px}
+.tiny{font-size:.8rem;color:var(--muted)}
+
+.progress{
+  width:120px;height:10px;border-radius:999px;background:#243041;overflow:hidden;
+}
+
+.progress span{
+  display:block;height:100%;
+  background:linear-gradient(90deg,#d8e0ee,#ffffff);
+  box-shadow:0 0 18px rgba(255,255,255,.24);
+}
+
+.status-not_started{background:rgba(156,163,175,.12);color:#d1d5db}
+.status-in_progress,.status-in_review{background:rgba(250,204,21,.12);color:#fde68a}
+.status-completed{background:rgba(52,211,153,.12);color:#6ee7b7}
+.status-paused{background:rgba(251,113,133,.12);color:#fda4af}
+
+.priority-critical{background:rgba(251,113,133,.14);color:#fda4af}
+.priority-high{background:rgba(250,204,21,.14);color:#fde68a}
+.priority-medium{background:rgba(148,163,184,.14);color:#cbd5e1}
+.priority-low{background:rgba(52,211,153,.12);color:#6ee7b7}
+
+.thumbs{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+
+.thumb{
+  position:relative;
+  aspect-ratio:1;
+  border-radius:14px;
+  overflow:hidden;
+  border:1px solid #374151;
+  background:#0f1724;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);
+}
+
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+.thumb button{
+  position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;
+  background:rgba(17,24,39,.78);color:#fff;display:none;
+}
+
+.thumb:hover button{display:inline-flex;align-items:center;justify-content:center}
+
+.tag{
+  position:absolute;left:8px;bottom:8px;padding:3px 7px;border-radius:999px;
+  background:rgba(17,24,39,.82);color:#fff;font-size:.72rem;
+}
+
+.drop{
+  padding:16px;border:1px dashed rgba(255,255,255,.18);border-radius:18px;
+  background:#101826;text-align:center;color:var(--muted);
+}
+
+.drop.drag{
+  border-color:rgba(255,255,255,.32);
+  background:#131d2d;
+  box-shadow:var(--glow);
+}
+
+.bar{
+  margin-top:10px;height:8px;border-radius:999px;background:#243041;overflow:hidden;
+}
+
+.bar span{
+  display:block;height:100%;
+  background:linear-gradient(90deg,#d8e0ee,#ffffff);
+  box-shadow:0 0 18px rgba(255,255,255,.24);
+}
+
+.item,.report,.mapzone,.welcome-side,.welcome-form,.skeleton-card{
+  padding:12px 14px;
+  border-radius:16px;
+  background:var(--panel2);
+  border:1px solid #374151;
+}
+
+.item header{
+  display:flex;justify-content:space-between;gap:10px;
+  margin-bottom:8px;font-size:.88rem;
+}
+
+.zones{grid-template-columns:repeat(4,1fr)}
+
+.mapzone{
+  min-height:88px;text-align:left;
+  background:linear-gradient(180deg,#161d2b,#111827);
+}
+
+.mapzone.problem{
+  border-color:rgba(250,204,21,.24);
+  box-shadow:var(--acc-glow);
+}
+
+.welcome-grid{grid-template-columns:1fr 1.05fr;gap:18px}
+
+.welcome-side{
+  padding:24px;
+  background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(17,24,39,.30));
+  position:relative;
+  overflow:hidden;
+}
+
+.welcome-side::before{
+  content:"";
+  position:absolute;
+  right:-60px;top:-50px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.12),transparent 65%);
+}
+
+.welcome-side h3{margin:0 0 10px;font-size:1.5rem}
+.welcome-side p{margin:0 0 14px;color:var(--muted);line-height:1.5}
+
+.welcome-list div{
+  padding:12px 14px;
+  border-radius:14px;
+  background:rgba(17,24,39,.55);
+  border:1px solid rgba(255,255,255,.08);
+}
+
+.welcome-form{
+  padding:24px;
+  background:linear-gradient(180deg,#161d2b,#111827);
+}
+
+.modal,.overlay{
+  position:fixed;inset:0;background:rgba(3,7,18,.76);
+  display:none;align-items:center;justify-content:center;z-index:70;padding:20px;
+}
+.modal.open,.overlay.open{display:flex}
+
+.modal-card{
+  width:min(1160px,100%);
+  max-height:92vh;
+  overflow:auto;
+  background:#111827;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:var(--shadow2), inset 0 1px 0 rgba(255,255,255,.03);
+}
+
+.detail{display:grid;grid-template-columns:1.16fr .84fr;gap:18px}
+
+.full{
+  max-width:min(1200px,96vw);max-height:92vh;border-radius:24px;overflow:hidden;
+  background:#05070d;box-shadow:var(--shadow2);
+}
+
+.full img{display:block;max-width:100%;max-height:92vh;object-fit:contain}
+
+.toasts{
+  position:fixed;right:24px;bottom:24px;z-index:90;display:grid;gap:10px;
+}
+
+.toast{
+  min-width:280px;padding:14px 16px;border-radius:16px;
+  background:#111827;color:#fff;box-shadow:var(--shadow2);
+  border:1px solid rgba(255,255,255,.08);
+}
+
+.toast.err{background:#2a1218;border-color:rgba(251,113,133,.18)}
+
+.hide{display:none!important}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.print-only{display:none}
+
+.skeleton{
+  position:relative;overflow:hidden;background:#182233;border-radius:14px;
+}
+
+.skeleton::after{
+  content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);
+  animation:shimmer 1.4s infinite;
+}
+
+.skeleton-line{height:12px;margin:8px 0}
+.skeleton-title{height:18px;width:60%}
+.skeleton-value{height:28px;width:45%}
+.skeleton-card{min-height:118px}
+.skeleton-table{padding:18px}
+.skeleton-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:12px}
+
+@keyframes shimmer{100%{transform:translateX(100%)}}
+
+@media(max-width:1320px){
+  .hero-wrap,.workspace,.detail,.welcome-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:relative;min-height:auto;grid-template-rows:auto}
+  .side-nav,.side-bottom{grid-template-columns:repeat(6,1fr)}
+}
+
+@media(max-width:860px){
+  .app{padding:14px}
+  .topbar{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr}
+  .stats,.filters,.zones,.side-nav,.side-bottom{grid-template-columns:1fr}
+  .welcome-actions{flex-direction:column}
+}
+
+@media print{
+  body{background:#fff}
+  .topbar,.hero-wrap,.filters,.toolbar,.pager,.side,.sidebar,.toasts,.modal,.overlay,.sync-row{display:none!important}
+  .wrap{overflow:visible;border:0}
+  table{min-width:auto}
+  thead th{position:static}
+  .print-only{display:block}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const STORAGE_KEYS={rows:"utech_rows_v5",session:"utech_session_v5",theme:"utech_theme_v2",cloud:"utech_cloud_v1",report:"utech_report_v2",users:"utech_users_v1",guest:"utech_guest_v1"};
+const API={login:"/api/auth/login",logout:"/api/auth/logout",fetchRows:"/api/stages",saveRow:"/api/stages/:id",uploadImage:"/api/uploads/images",uploadDocument:"/api/uploads/documents",fetchReports:"/api/reports",fetchHistory:"/api/stages/:id/history",cloudFetch:"/api/cloud/stages",cloudSave:"/api/cloud/stages"};
+const STATUS=[{value:"not_started",label:"Не начато"},{value:"in_progress",label:"В работе"},{value:"in_review",label:"На проверке"},{value:"completed",label:"Завершено"},{value:"paused",label:"Приостановлено"}];
+const PRIORITY=[{value:"critical",label:"Критично"},{value:"high",label:"Высоко"},{value:"medium",label:"Средне"},{value:"low",label:"Низко"}];
+const ROLES={admin:{label:"Админ",all:1},project_manager:{label:"Руководитель проекта",all:1,approve:1},engineer:{label:"Инженер",all:1,approve:1},contractor:{label:"Подрядчик",own:1},observer:{label:"Наблюдатель",read:1}};
+const DEMO_USERS=[{username:"admin",password:"admin123",name:"Ирина Соколова",role:"admin",contractor:""},{username:"pm",password:"pm123",name:"Алексей Миронов",role:"project_manager",contractor:""},{username:"engineer",password:"eng123",name:"Марина Климова",role:"engineer",contractor:""},{username:"contractor",password:"sub123",name:"ООО Монолит Строй",role:"contractor",contractor:"ООО Монолит Строй"},{username:"observer",password:"view123",name:"Гость просмотра",role:"observer",contractor:""}];
+const TREE={"ЖК Северная Линия":{"Корпус A":{"12":["Квартира 12-04","Квартира 12-08","МОП","Лифтовой холл"],"13":["Квартира 13-02","Квартира 13-07","МОП","Техпомещение"]},"Корпус B":{"5":["Квартира 5-01","Квартира 5-09","Паркинг","Лобби"],"6":["Квартира 6-02","Квартира 6-06","МОП","Терраса"]}},"БЦ Horizon Park":{"Секция 1":{"2":["Open Space A","Переговорная 2.3","Серверная","Коридор"],"3":["Open Space B","Лобби","Санузел","Архив"]}}};
+const MAP_ZONES=["Фасад","Лобби","Паркинг","МОП","Квартира 12-04","Квартира 12-08","Переговорная 2.3","Серверная"],PAGE=8,MAX_IMG=10*1024*1024,MAX_DOC=15*1024*1024,POLL_MS=20000;
+let S={rows:[],session:null,filters:{search:"",object:"",status:"",responsible:"",dateFrom:"",dateTo:"",problemsOnly:false},sort:{key:"updatedAt",dir:"desc"},page:1,view:"workspace",selected:null,modal:null,payload:null,toasts:[],theme:localStorage.getItem(STORAGE_KEYS.theme)||"light",upload:{},report:localStorage.getItem(STORAGE_KEYS.report)||"",cloud:JSON.parse(localStorage.getItem(STORAGE_KEYS.cloud)||'{"enabled":false,"endpoint":"","token":"","mode":"polling","lastSync":"","status":"idle"}'),users:[],loading:true};
+const app=document.getElementById("app");
+const uid=(p="id")=>p+"_"+Math.random().toString(36).slice(2,10),now=()=>new Date().toISOString();
+const esc=(v="")=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+function icon(name){const icons={users:`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M20 8v6"/><path d="M23 11h-6"/></svg>`,check:`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5L20 7"/></svg>`,hammer:`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14 4 6 6"/><path d="m17 2 5 5"/><path d="M3 21 14 10"/><path d="m10 4 4 4"/></svg>`,alert:`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0z"/></svg>`,chart:`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-7"/></svg>`,user:`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>`};return icons[name]||""}
+function sideNav(){return `<aside class="sidebar"><div class="side-brand">U</div><div class="side-nav"><button class="side-btn ${S.view==="workspace"?"active":""}" onclick="setView('workspace')" title="Overview">${icon("chart")}</button><button class="side-btn ${S.view==="dashboard"?"active":""}" onclick="setView('dashboard')" title="Dashboard">${icon("users")}</button><button class="side-btn" onclick="focusZone('МОП')" title="Зоны">${icon("check")}</button><button class="side-btn" onclick="report('object')" title="Отчеты">${icon("alert")}</button><button class="side-btn" onclick="openModal('auth')" title="Профиль">${icon("user")}</button></div><div class="side-bottom"><button class="side-btn" onclick="theme()" title="Тема">${icon("hammer")}</button></div></aside>`}
+function sectionTabs(){return `<div class="section-tabs"><button class="${S.view==="workspace"?"active":""}" onclick="setView('workspace')">Overview</button><button class="${S.view==="dashboard"?"active":""}" onclick="setView('dashboard')">Analytics</button><button onclick="focusZone('Паркинг')">Units</button><button onclick="report('week')">Reports</button><button onclick="report('contractor')">Contractors</button><button onclick="openModal('auth')">Profile</button></div>`}
+const fmt=(d,t=0)=>{if(!d)return"—";const x=new Date(d);if(Number.isNaN(x.getTime()))return d;return new Intl.DateTimeFormat("ru-RU",t?{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}:{day:"2-digit",month:"short",year:"numeric"}).format(x)};
+const statusLabel=v=>STATUS.find(x=>x.value===v)?.label||v,prioLabel=v=>PRIORITY.find(x=>x.value===v)?.label||v,me=()=>S.session,role=r=>ROLES[r]||ROLES.observer;
+const readOnly=()=>!me()||role(me().role).read,canVerify=()=>!!(me()&&["admin","project_manager","engineer"].includes(me().role));
+function seed(){const h=(user,action,field,from,to)=>({id:uid("hist"),user,action,field,from,to,timestamp:now()});return[{id:uid("row"),number:1,object:"ЖК Северная Линия",building:"Корпус A",floor:"12",zone:"Квартира 12-04",workType:"Чистовая отделка",responsible:"ООО Монолит Строй",owner:"ООО Монолит Строй",plannedDate:new Date(Date.now()-172800000).toISOString().slice(0,10),actualDate:"",status:"in_progress",progress:68,priority:"high",comment:"Ожидается поставка декоративных панелей.",photosBefore:[],photosAfter:[],schemes:[],documents:[{id:uid("doc"),name:"Акт скрытых работ.pdf",type:"pdf",size:420000,url:"#"}],updatedAt:now(),updatedBy:"Алексей Миронов",isVerified:false,verifiedBy:"",verifiedAt:"",history:[h("Алексей Миронов","Создан этап работ","row","","Чистовая отделка"),h("Марина Климова","Обновлен статус","status","Не начато","В работе")],chat:[{id:uid("chat"),user:"Марина Климова",role:"Инженер",message:"Нужно сверить объем по смете перед закрытием этапа.",timestamp:now()},{id:uid("chat"),user:"ООО Монолит Строй",role:"Подрядчик",message:"Материал на объекте, выходим на участок завтра в 9:00.",timestamp:now()}]},{id:uid("row"),number:2,object:"ЖК Северная Линия",building:"Корпус B",floor:"5",zone:"Паркинг",workType:"Пожарная сигнализация",responsible:"ИнжСистемы",owner:"ИнжСистемы",plannedDate:new Date(Date.now()+432000000).toISOString().slice(0,10),actualDate:"",status:"in_review",progress:92,priority:"critical",comment:"Ожидаем финальную проверку технического надзора.",photosBefore:[],photosAfter:[],schemes:[],documents:[{id:uid("doc"),name:"Исполнительная схема.pdf",type:"pdf",size:320000,url:"#"}],updatedAt:now(),updatedBy:"Марина Климова",isVerified:true,verifiedBy:"Марина Климова",verifiedAt:now(),history:[h("Марина Климова","Подтверждена проверка","verification","Не проверено","Проверено")],chat:[]},{id:uid("row"),number:3,object:"БЦ Horizon Park",building:"Секция 1",floor:"2",zone:"Переговорная 2.3",workType:"Монтаж стеклянных перегородок",responsible:"Glass Pro",owner:"Glass Pro",plannedDate:new Date(Date.now()+777600000).toISOString().slice(0,10),actualDate:"",status:"not_started",progress:0,priority:"medium",comment:"Старт после завершения черновых инженерных работ.",photosBefore:[],photosAfter:[],schemes:[],documents:[{id:uid("doc"),name:"DWG ссылка",type:"dwg-link",size:0,url:"https://example.com/dwg/plan-2-3"}],updatedAt:now(),updatedBy:"Ирина Соколова",isVerified:false,verifiedBy:"",verifiedAt:"",history:[h("Ирина Соколова","Создан этап работ","row","","Монтаж стеклянных перегородок")],chat:[]}]} 
+function load(){try{S.rows=JSON.parse(localStorage.getItem(STORAGE_KEYS.rows)||"null")||seed();S.session=JSON.parse(localStorage.getItem(STORAGE_KEYS.session)||"null");S.users=JSON.parse(localStorage.getItem(STORAGE_KEYS.users)||"[]")}catch(e){S.rows=seed();S.session=null;S.users=[]}document.documentElement.dataset.theme=S.theme}
+function saveRowsLocal(){localStorage.setItem(STORAGE_KEYS.rows,JSON.stringify(S.rows))} function saveSession(){localStorage.setItem(STORAGE_KEYS.session,JSON.stringify(S.session))} function saveCloudConfig(){localStorage.setItem(STORAGE_KEYS.cloud,JSON.stringify(S.cloud))} function saveUsers(){localStorage.setItem(STORAGE_KEYS.users,JSON.stringify(S.users))}
+function allUsers(){return [...DEMO_USERS,...S.users]}
+function toast(message,type="ok"){const id=uid("t");S.toasts.push({id,message,type});render();setTimeout(()=>{S.toasts=S.toasts.filter(x=>x.id!==id);render()},3200)}
+const rowById=id=>S.rows.find(r=>r.id===id)||null;
+function canEdit(row){const u=me();if(!u)return false;const r=role(u.role);if(r.all)return true;if(r.own)return row.owner===u.contractor||row.responsible===u.contractor;return false}
+function canDelete(row){const u=me();if(!u)return false;return u.role==="admin"||u.role==="project_manager"||(u.role==="contractor"&&canEdit(row))}
+function flags(row){const td=new Date();td.setHours(0,0,0,0);const plan=row.plannedDate?new Date(row.plannedDate):null;const overdue=!!(plan&&plan<td&&row.status!=="completed");const missing=row.photosAfter.length===0;return{overdue,missing,problem:overdue||row.status==="paused"||row.status==="in_review"||!row.responsible||missing}}
+function stats(rows){const total=rows.length,completed=rows.filter(r=>r.status==="completed").length,inProgress=rows.filter(r=>r.status==="in_progress").length,overdue=rows.filter(r=>flags(r).overdue).length,avg=total?Math.round(rows.reduce((s,r)=>s+Number(r.progress||0),0)/total):0;return{total,completed,inProgress,overdue,avg}}
+function mergeIncomingRows(incoming){if(!Array.isArray(incoming)||!incoming.length)return;const map=new Map(S.rows.map(r=>[r.id,r]));incoming.forEach(r=>{const ex=map.get(r.id);if(!ex||new Date(r.updatedAt||0)>new Date(ex.updatedAt||0))map.set(r.id,r)});S.rows=[...map.values()].sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt));saveRowsLocal()}
+async function cloudFetch(){if(!S.cloud.enabled||!S.cloud.endpoint)return;S.cloud.status="syncing";saveCloudConfig();render();try{const res=await fetch(S.cloud.endpoint,{headers:{"Content-Type":"application/json","Authorization":S.cloud.token?`Bearer ${S.cloud.token}`:""}});if(!res.ok)throw new Error(`HTTP ${res.status}`);const data=await res.json();const incoming=Array.isArray(data)?data:data.rows;if(Array.isArray(incoming))mergeIncomingRows(incoming);S.cloud.lastSync=now();S.cloud.status="ok";saveCloudConfig();render()}catch(e){S.cloud.status="error";saveCloudConfig();render();toast("Ошибка облачной синхронизации","err")}}
+async function cloudSave(){if(!S.cloud.enabled||!S.cloud.endpoint)return;S.cloud.status="syncing";saveCloudConfig();render();try{const res=await fetch(S.cloud.endpoint,{method:"PUT",headers:{"Content-Type":"application/json","Authorization":S.cloud.token?`Bearer ${S.cloud.token}`:""},body:JSON.stringify({rows:S.rows,updatedAt:now(),source:me()?.name||"guest"})});if(!res.ok)throw new Error(`HTTP ${res.status}`);S.cloud.lastSync=now();S.cloud.status="ok";saveCloudConfig();render()}catch(e){S.cloud.status="error";saveCloudConfig();render();toast("Не удалось отправить изменения в облако","err")}}
+function persist(){saveRowsLocal();cloudSave()}
+function filteredRows(){const f=S.filters;return S.rows.filter(r=>{const text=[r.object,r.building,r.floor,r.zone,r.workType,r.responsible,r.comment,r.priority,r.updatedBy].join(" ").toLowerCase();const okSearch=!f.search||text.includes(f.search.toLowerCase());const okObj=!f.object||r.object===f.object;const okSt=!f.status||r.status===f.status;const okResp=!f.responsible||r.responsible===f.responsible;const okFrom=!f.dateFrom||(r.plannedDate&&r.plannedDate>=f.dateFrom);const okTo=!f.dateTo||(r.plannedDate&&r.plannedDate<=f.dateTo);const okProb=!f.problemsOnly||flags(r).problem;const okRole=!me()||me().role!=="contractor"||canEdit(r)||role(me().role).read;return okSearch&&okObj&&okSt&&okResp&&okFrom&&okTo&&okProb&&okRole})}
+function sortedRows(rows){const k=S.sort.key,d=S.sort.dir==="asc"?1:-1;return[...rows].sort((a,b)=>{const av=a[k]??"",bv=b[k]??"";if(typeof av==="number"&&typeof bv==="number")return(av-bv)*d;return String(av).localeCompare(String(bv),"ru")*d})}
+function visible(){const all=sortedRows(filteredRows());const start=(S.page-1)*PAGE;return{all,total:all.length,rows:all.slice(start,start+PAGE)}}
+const objectOptions=()=>[...new Set(S.rows.map(r=>r.object).filter(Boolean))],respOptions=()=>[...new Set(S.rows.map(r=>r.responsible).filter(Boolean))];
+function setView(v){S.view=v;render()} function theme(){S.theme=S.theme==="light"?"dark":"light";document.documentElement.dataset.theme=S.theme;localStorage.setItem(STORAGE_KEYS.theme,S.theme);render()} function sortBy(k){if(S.sort.key===k)S.sort.dir=S.sort.dir==="asc"?"desc":"asc";else{S.sort.key=k;S.sort.dir="asc"}render()} function setFilter(k,v){S.filters[k]=v;S.page=1;render()}
+function updateRow(id,patch,meta={}){S.rows=S.rows.map(r=>{if(r.id!==id)return r;const n={...r,...patch,updatedAt:now(),updatedBy:me()?.name||"Гость"};n.history=[...r.history,{id:uid("hist"),user:me()?.name||"Гость",action:meta.action||"Обновлена запись",field:meta.field||"row",from:meta.from??"",to:meta.to??"",timestamp:now()}];return n});persist();render()}
+function autoSave(id,field,val){const row=rowById(id);if(!row||!canEdit(row))return;if(String(row[field]??"")===String(val??""))return;updateRow(id,{[field]:val},{action:"Автосохранение поля",field,from:row[field],to:val});toast("Изменения сохранены")}
+function addRow(){const o=Object.keys(TREE)[0],b=Object.keys(TREE[o])[0],f=Object.keys(TREE[o][b])[0],z=TREE[o][b][f][0];const n={id:uid("row"),number:S.rows.length?Math.max(...S.rows.map(r=>r.number))+1:1,object:o,building:b,floor:f,zone:z,workType:"Новый этап",responsible:me()?.contractor||"",owner:me()?.contractor||"",plannedDate:new Date().toISOString().slice(0,10),actualDate:"",status:"not_started",progress:0,priority:"medium",comment:"",photosBefore:[],photosAfter:[],schemes:[],documents:[],updatedAt:now(),updatedBy:me()?.name||"Система",isVerified:false,verifiedBy:"",verifiedAt:"",history:[{id:uid("hist"),user:me()?.name||"Система",action:"Создана запись",field:"row",from:"",to:"Новый этап",timestamp:now()}],chat:[]};S.rows=[n,...S.rows];persist();S.selected=n.id;toast("Добавлена новая строка");render();openModal("detail",{id:n.id})}
+function delRow(id){const row=rowById(id);if(!row||!canDelete(row))return;if(!confirm(`Удалить запись "${row.workType}"?`))return;S.rows=S.rows.filter(r=>r.id!==id);persist();if(S.selected===id)S.selected=null;toast("Запись удалена");render()}
+function login(fd){const u=allUsers().find(x=>x.username===fd.get("username")&&x.password===fd.get("password"));if(!u)return toast("Неверный логин или пароль","err");S.session={username:u.username,name:u.name,role:u.role,contractor:u.contractor};saveSession();localStorage.removeItem(STORAGE_KEYS.guest);toast(`Вход выполнен: ${u.name}`);render()}
+function logout(){S.session=null;saveSession();toast("Сессия завершена");render()} function preset(username,password){S.modal="auth";S.payload={username,password};render()} function openModal(type,payload=null){S.modal=type;S.payload=payload;render()} function closeModal(){S.modal=null;S.payload=null;render()}
+function registerUser(fd){const name=(fd.get("name")||"").trim(),username=(fd.get("username")||"").trim(),password=(fd.get("password")||"").trim(),roleName=fd.get("role")||"engineer",contractor=(fd.get("contractor")||"").trim();if(!name||!username||!password)return toast("Заполните имя, логин и пароль","err");if(allUsers().some(x=>x.username.toLowerCase()===username.toLowerCase()))return toast("Такой логин уже существует","err");const user={username,password,name,role:roleName,contractor:roleName==="contractor"?(contractor||name):""};S.users.push(user);saveUsers();S.session={username:user.username,name:user.name,role:user.role,contractor:user.contractor};saveSession();localStorage.removeItem(STORAGE_KEYS.guest);toast("Регистрация выполнена");closeModal();render()}
+function continueAsGuest(){localStorage.setItem(STORAGE_KEYS.guest,"1");closeModal();toast("Открыт режим просмотра")}
+function addChat(id,message){const row=rowById(id);if(!row||!me())return;const msg={id:uid("chat"),user:me().name,role:role(me().role).label,message,timestamp:now()};const n={...row,chat:[...row.chat,msg],updatedAt:now(),updatedBy:me().name,history:[...row.history,{id:uid("hist"),user:me().name,action:"Добавлен комментарий в чат",field:"chat",from:"",to:message,timestamp:now()}]};S.rows=S.rows.map(r=>r.id===id?n:r);persist();toast("Комментарий добавлен");render()}
+function verify(id){const row=rowById(id);if(!row||!canVerify())return;updateRow(id,{isVerified:true,verifiedBy:me().name,verifiedAt:now()},{action:"Подтверждена проверка",field:"verification",from:row.isVerified?"Проверено":"Не проверено",to:`Проверено: ${me().name}`});toast("Проверка подтверждена")}
+function resetFilters(){S.filters={search:"",object:"",status:"",responsible:"",dateFrom:"",dateTo:"",problemsOnly:false};S.page=1;render()}
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function exportCsv(rows,name="utech-stages.csv"){const h=["№","Объект","Корпус","Этаж","Зона","Вид работ","Ответственный","План","Факт","Статус","%","Приоритет","Комментарий","Обновлено"];const lines=rows.map(r=>[r.number,r.object,r.building,r.floor,r.zone,r.workType,r.responsible,r.plannedDate,r.actualDate,statusLabel(r.status),r.progress,prioLabel(r.priority),r.comment,fmt(r.updatedAt,1)]);const csv=[h,...lines].map(x=>x.map(c=>`"${String(c??"").replaceAll('"','""')}"`).join(";")).join("\n");download(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"}),name)}
+function backup(){download(new Blob([JSON.stringify({exportedAt:now(),version:2,rows:S.rows},null,2)],{type:"application/json"}),"utech-backup.json");toast("Резервная копия выгружена")}
+function restore(file){const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!Array.isArray(data.rows))throw new Error();S.rows=data.rows;persist();toast("База восстановлена из файла");render()}catch(e){toast("Не удалось восстановить резервную копию","err")}};r.readAsText(file)}
+function report(type){const all=visible().all;let title="",rows=all;const td=new Date(),week=new Date(Date.now()-604800000);if(type==="day"){title="Отчет за день";rows=all.filter(r=>new Date(r.updatedAt).toDateString()===td.toDateString())}if(type==="week"){title="Отчет за неделю";rows=all.filter(r=>new Date(r.updatedAt)>=week)}if(type==="object")title="Отчет по объекту";if(type==="contractor")title="Отчет по подрядчику";const st=stats(rows);const text=[`${title} — ООО "Utech"`,`Дата формирования: ${fmt(now(),1)}`,`Записей: ${st.total}, Завершено: ${st.completed}, В работе: ${st.inProgress}, Просрочено: ${st.overdue}, Средняя готовность: ${st.avg}%`,"",...rows.map(r=>`#${r.number} | ${r.object} | ${r.building} | ${r.floor} | ${r.zone} | ${r.workType} | ${r.responsible} | ${statusLabel(r.status)} | ${r.progress}% | План: ${r.plannedDate||"—"} | Комментарий: ${r.comment||"—"}`)].join("\n");S.report=text;localStorage.setItem(STORAGE_KEYS.report,text);openModal("report",{title,text})}
+async function toData(file){return await new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=bad;r.readAsDataURL(file)})}
+async function optimize(file,max=1800,q=.82){if(!file.type.startsWith("image/"))throw new Error("Допустимы только изображения");if(file.size>MAX_IMG)throw new Error("Файл слишком большой");const data=await toData(file);const img=await new Promise((ok,bad)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=bad;i.src=data});const ratio=Math.min(1,max/img.width),w=Math.round(img.width*ratio),h=Math.round(img.height*ratio);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);const t=document.createElement("canvas"),size=280,ctx=t.getContext("2d"),crop=Math.min(img.width,img.height),sx=(img.width-crop)/2,sy=(img.height-crop)/2;t.width=size;t.height=size;ctx.drawImage(img,sx,sy,crop,crop,0,0,size,size);const avif=document.createElement("canvas").toDataURL("image/avif").startsWith("data:image/avif"),type=avif?"image/avif":"image/webp";return{id:uid("m"),name:file.name.replace(/\.\w+$/,"")+(avif?".avif":".webp"),mime:type,full:c.toDataURL(type,q),thumb:t.toDataURL("image/webp",.76),size:file.size,createdAt:now()}}
+async function uploadMedia(id,files,kind){const row=rowById(id);if(!row||!canEdit(row))return;const list=[...files];if(!list.length)return;S.upload[id+kind]=5;render();const out=[];for(let i=0;i<list.length;i+=1){try{out.push(await optimize(list[i],kind==="schemes"?2200:1800,kind==="schemes"?.9:.82));S.upload[id+kind]=Math.round(((i+1)/list.length)*100);render()}catch(e){toast(e.message||"Ошибка загрузки изображения","err")}}if(out.length){const p={};p[kind]=[...row[kind],...out];updateRow(id,p,{action:"Загружены изображения",field:kind,from:"",to:`${out.length} файл(ов)`});toast("Изображения оптимизированы и сохранены")}S.upload[id+kind]=0;render()}
+function delMedia(id,kind,mid){const row=rowById(id);if(!row||!canEdit(row))return;const p={};p[kind]=row[kind].filter(x=>x.id!==mid);updateRow(id,p,{action:"Удален файл",field:kind,from:mid,to:""});toast("Файл удален")}
+function uploadDocs(id,files){const row=rowById(id);if(!row||!canEdit(row))return;const add=[];for(const f of files){if(f.size>MAX_DOC){toast(`Документ "${f.name}" превышает лимит`,"err");continue}add.push({id:uid("doc"),name:f.name,type:f.name.split(".").pop()?.toLowerCase()||"file",size:f.size,url:"#"})}if(!add.length)return;updateRow(id,{documents:[...row.documents,...add]},{action:"Добавлены документы",field:"documents",from:"",to:`${add.length} файл(ов)`});toast("Документы добавлены")}
+function delDoc(id,did){const row=rowById(id);if(!row||!canEdit(row))return;updateRow(id,{documents:row.documents.filter(d=>d.id!==did)},{action:"Удален документ",field:"documents",from:did,to:""});toast("Документ удален")}
+function setTree(id,field,val){const row=rowById(id);if(!row||!canEdit(row))return;const p={[field]:val};if(field==="object"){const b=Object.keys(TREE[val])[0],f=Object.keys(TREE[val][b])[0];p.building=b;p.floor=f;p.zone=TREE[val][b][f][0]}if(field==="building"){const f=Object.keys(TREE[row.object][val])[0];p.floor=f;p.zone=TREE[row.object][val][f][0]}if(field==="floor")p.zone=TREE[row.object][row.building][val][0];updateRow(id,p,{action:"Изменен путь объекта",field,from:row[field],to:val})}
+function pag(total){const pages=Math.max(1,Math.ceil(total/PAGE));S.page=Math.min(S.page,pages);return{pages,current:S.page}} function openRow(id){S.selected=id;openModal("detail",{id})} const alerts=rows=>rows.filter(r=>flags(r).overdue).slice(0,4);
+function authCard(){const p=S.payload||{};return `<div class="panel"><div class="head"><div><h3>Вход в систему</h3><div class="muted">Авторизуйтесь, если учетная запись уже создана.</div></div></div><form onsubmit="onLogin(event)"><div class="field"><label>Логин</label><input name="username" value="${esc(p.username||"")}" placeholder="Введите логин"></div><div class="field" style="margin-top:10px"><label>Пароль</label><input type="password" name="password" value="${esc(p.password||"")}" placeholder="Введите пароль"></div><div class="welcome-actions"><button class="btn primary" type="submit">Войти</button><button class="btn" type="button" onclick="openModal('welcome')">Назад</button></div></form><div class="docs" style="margin-top:14px">${allUsers().map(u=>`<div class="item"><header><strong>${esc(u.name)}</strong><span class="tiny">${role(u.role).label}</span></header><div class="tiny">Учетные данные скрыты в интерфейсе.</div></div>`).join("")}</div></div>`}
+function registerCard(){return `<div class="welcome-grid"><section class="welcome-side"><h3>Редактирование и контроль</h3><p>Создайте учетную запись, чтобы управлять стадиями строительства, хранить фото до/после, вести чат по задаче и фиксировать историю изменений.</p><div class="welcome-list"><div><strong>История изменений</strong><div class="tiny">Статусы, даты, комментарии, фото и документы.</div></div><div><strong>Роли доступа</strong><div class="tiny">Подрядчик меняет только свои этапы, инженер подтверждает проверку.</div></div><div><strong>Облачная работа</strong><div class="tiny">После подключения backend данные доступны на разных ПК.</div></div></div></section><section class="welcome-form"><div class="head"><div><h3>Регистрация для редактирования</h3><div class="muted">Если не хотите входить сейчас, откройте сайт в режиме просмотра.</div></div></div><form onsubmit="onRegister(event)"><div class="field"><label>Имя</label><input name="name" placeholder="Например, Сергей Петров"></div><div class="field" style="margin-top:10px"><label>Логин</label><input name="username" placeholder="Например, sergey"></div><div class="field" style="margin-top:10px"><label>Пароль</label><input type="password" name="password" placeholder="Пароль"></div><div class="field" style="margin-top:10px"><label>Роль</label><select name="role" onchange="toggleContractorField(this.value)"><option value="engineer">Инженер</option><option value="project_manager">Руководитель проекта</option><option value="contractor">Подрядчик</option><option value="observer">Наблюдатель</option></select></div><div class="field" id="contractorField" style="margin-top:10px;display:none"><label>Название подрядчика</label><input name="contractor" placeholder="ООО Подрядчик"></div><div class="welcome-actions"><button class="btn primary" type="submit">Зарегистрироваться</button><button class="btn warn" type="button" onclick="continueAsGuest()">Пропустить без редактирования</button><button class="btn" type="button" onclick="openModal('auth')">У меня уже есть аккаунт</button></div></form></section></div>`}
+function welcomeCard(){return registerCard()}
+function cloudCard(){return `<div class="panel"><div class="head"><div><h3>Облачная синхронизация</h3><div class="muted">Для работы на разных ПК укажите общий endpoint и токен. Без backend остается localStorage.</div></div></div><div class="field"><label><input type="checkbox" ${S.cloud.enabled?"checked":""} onchange="toggleCloud(this.checked)"> Включить облачную синхронизацию</label></div><div class="field"><label>Endpoint API</label><input value="${esc(S.cloud.endpoint||"")}" oninput="setCloudField('endpoint',this.value)" placeholder="Например, https://example.com/api/cloud/stages"></div><div class="field"><label>Bearer token</label><input value="${esc(S.cloud.token||"")}" oninput="setCloudField('token',this.value)" placeholder="Общий токен проекта"></div><div class="toolbar" style="margin-top:12px"><button class="btn primary" onclick="cloudFetch()">Загрузить из облака</button><button class="btn" onclick="cloudSave()">Отправить в облако</button></div><div class="item" style="margin-top:12px"><header><strong>Статус</strong><span class="tiny">${S.cloud.status}</span></header><div class="tiny">Последняя синхронизация: ${S.cloud.lastSync?fmt(S.cloud.lastSync,1):"еще не выполнялась"}</div><div class="tiny" style="margin-top:8px">Ожидаемый формат ответа: <code>{"rows":[...]}</code> или массив <code>[]</code>. Для production подключите реальный backend, Supabase, Firebase, Appwrite или свой REST API.</div></div></div>`}
+function hero(st){return `<section class="hero-wrap"><article class="hero"><div><div class="chips"><span class="chip">История изменений</span><span class="chip">Фото до / после</span><span class="chip">Чат в записи</span><span class="chip">Отчеты PDF / Excel</span><span class="chip">Cloud Sync Ready</span></div></div><div class="side"><div class="kpi"><strong>${st.avg}%</strong><span class="muted">Средняя готовность по всем этапам</span></div><div class="kpi"><strong>${st.overdue}</strong><span class="muted">Просроченные задачи под контролем</span></div></div></article>${authCard()}</section>`}
+function statCards(st){return `<section class="stats"><article class="stat"><div class="stat-label">${icon("users")}<span class="muted">Всего записей</span></div><strong>${st.total}</strong></article><article class="stat"><div class="stat-label">${icon("check")}<span class="muted">Завершено</span></div><strong>${st.completed}</strong></article><article class="stat"><div class="stat-label">${icon("hammer")}<span class="muted">В работе</span></div><strong>${st.inProgress}</strong></article><article class="stat"><div class="stat-label">${icon("alert")}<span class="muted">Просрочено</span></div><strong>${st.overdue}</strong></article><article class="stat"><div class="stat-label">${icon("chart")}<span class="muted">Средняя готовность</span></div><strong>${st.avg}%</strong></article></section>`}
+function dash(rows){const st=stats(rows);const ctr=[...new Set(rows.map(r=>r.responsible).filter(Boolean))].map(name=>{const arr=rows.filter(r=>r.responsible===name),ov=arr.filter(r=>flags(r).overdue).length,avg=arr.length?Math.round(arr.reduce((s,r)=>s+r.progress,0)/arr.length):0;return{name,ov,avg,total:arr.length}}).sort((a,b)=>b.ov-a.ov||a.avg-b.avg).slice(0,5);const delayed=alerts(rows);return `<section class="panel ${S.view==="dashboard"?"":"hide"}"><div class="head"><div><h3>Dashboard руководителя</h3><div class="muted">Сколько объектов в работе, где задержки, кто из подрядчиков отстает, общий процент готовности.</div></div><div class="toolbar"><button class="btn" onclick="report('day')">Отчет за день</button><button class="btn" onclick="report('week')">Отчет за неделю</button><button class="btn" onclick="report('object')">По объекту</button><button class="btn" onclick="report('contractor')">По подрядчику</button></div></div><div class="stats" style="margin:0 0 18px 0"><article class="stat"><strong>${[...new Set(rows.map(r=>r.object))].length}</strong><span class="muted">Объектов в работе</span></article><article class="stat"><strong>${st.overdue}</strong><span class="muted">Задержки по срокам</span></article><article class="stat"><strong>${ctr[0]?.name||"—"}</strong><span class="muted">Подрядчик под риском</span></article><article class="stat"><strong>${st.avg}%</strong><span class="muted">Общий процент</span></article><article class="stat"><strong>${rows.filter(r=>r.isVerified).length}</strong><span class="muted">Проверено инженером</span></article></div><div class="detail"><article class="panel"><div class="head"><div><h3>Проблемные участки</h3><div class="muted">Просрочено, приостановлено, на проверке, без фото, без ответственного.</div></div></div>${delayed.length?delayed.map(r=>`<div class="row" style="justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)"><div><strong>${esc(r.object)} / ${esc(r.zone)}</strong><div class="tiny">${esc(r.workType)} • ${esc(r.responsible||"Без ответственного")}</div></div><span class="badge status-${r.status}">${statusLabel(r.status)}</span></div>`).join(""):`<div class="empty">Проблемных задач нет</div>`}</article><article class="panel"><div class="head"><div><h3>Подрядчики под риском</h3><div class="muted">Сортировка по просрочке и среднему прогрессу.</div></div></div>${ctr.length?ctr.map(c=>`<div class="row" style="justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)"><div><strong>${esc(c.name)}</strong><div class="tiny">${c.total} этапов • средняя готовность ${c.avg}%</div></div><span class="chip">${c.ov} просрочено</span></div>`).join(""):`<div class="empty">Нет данных</div>`}</article></div></section>`}
+function zoneMap(rows){return `<div class="panel"><div class="head"><div><h3>Цветовая карта объекта</h3><div class="muted">Нажмите на зону и откройте связанные этапы.</div></div></div><div class="zones">${MAP_ZONES.map(z=>{const arr=rows.filter(r=>r.zone===z),pr=arr.some(r=>flags(r).problem),done=arr.length?Math.round(arr.reduce((s,r)=>s+r.progress,0)/arr.length):0;return `<button class="mapzone ${pr?"problem":""}" onclick="focusZone('${esc(z)}')"><strong>${esc(z)}</strong><div class="tiny">${arr.length||0} этапов • ${done}%</div></button>`}).join("")}</div></div>`}
+function reminders(rows){const a=alerts(rows);return `<div class="panel"><div class="head"><div><h3>Напоминания о просрочке</h3><div class="muted">Автоподсветка сроков и быстрый переход в задачу.</div></div></div>${a.length?a.map(r=>`<div class="row" style="justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)"><div><strong>${esc(r.workType)}</strong><div class="tiny">${esc(r.object)} • план ${fmt(r.plannedDate)}</div></div><button class="btn" onclick="openRow('${r.id}')">Открыть</button></div>`).join(""):`<div class="empty">Критичных просрочек нет</div>`}</div>`}
+function mediaPanel(row,kind,title){const edit=canEdit(row),items=row[kind],pr=S.upload[row.id+kind]||0;return `<div class="panel"><div class="head"><div><h3>${title}</h3><div class="muted">Компактные превью, lazy loading и просмотр в lightbox.</div></div></div>${edit?`<div class="drop" data-row="${row.id}" data-kind="${kind}">Перетащите файлы сюда или выберите вручную<div class="tiny" style="margin-top:8px">Оптимизация в WebP/AVIF, миниатюры, лимит 10 МБ.</div><div style="margin-top:12px"><input type="file" accept="image/*" multiple onchange="onMedia('${row.id}','${kind}',this.files)"></div><div class="bar"><span style="width:${pr}%"></span></div></div>`:`<div class="chip">Только просмотр</div>`}<div class="thumbs" style="margin-top:14px">${items.length?items.map(a=>`<div class="thumb"><img src="${a.thumb}" alt="${esc(a.name)}" loading="lazy" onclick="openModal('image',{src:'${a.full}'})"><span class="tag">${kind==="photosBefore"?"До":kind==="photosAfter"?"После":"Схема"}</span>${edit?`<button onclick="delMedia('${row.id}','${kind}','${a.id}')">×</button>`:""}</div>`).join(""):`<div class="empty">Файлы не загружены</div>`}</div></div>`}
+function docPanel(row){const edit=canEdit(row);return `<div class="panel"><div class="head"><div><h3>Документы и ссылки</h3><div class="muted">Акты, сметы, исполнительные схемы, PDF, DWG-ссылки.</div></div></div>${edit?`<input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.txt" onchange="onDoc('${row.id}',this.files)">`:""}<div class="docs" style="margin-top:14px">${row.documents.length?row.documents.map(d=>`<div class="item"><header><strong>${esc(d.name)}</strong><span class="tiny">${d.type.toUpperCase()}</span></header><div class="toolbar"><a class="btn" href="${d.url||'#'}" target="_blank" rel="noreferrer">Открыть</a>${edit?`<button class="btn danger" onclick="delDoc('${row.id}','${d.id}')">Удалить</button>`:""}</div></div>`).join(""):`<div class="empty">Документы не добавлены</div>`}</div></div>`}
+function detailModal(row){if(!row)return"";const om=TREE[row.object]||{},bm=om[row.building]||{},zones=bm[row.floor]||[],edit=canEdit(row);return `<div class="modal-card"><div class="head"><div><h3>#${row.number} ${esc(row.workType)}</h3><div class="muted">${esc(row.object)} → ${esc(row.building)} → ${esc(row.floor)} → ${esc(row.zone)} → ${esc(row.workType)}</div></div><div class="toolbar"><button class="btn warn" onclick="report('object')">Отчет по объекту</button><button class="btn" onclick="closeModal()">Закрыть</button></div></div><div class="detail"><div class="side"><div class="panel"><div class="head"><div><h3>Карточка этапа</h3><div class="muted">Автосохранение при каждом изменении.</div></div>${row.isVerified?`<span class="badge status-completed">Проверено ${esc(row.verifiedBy)}</span>`:canVerify()?`<button class="btn primary" onclick="verify('${row.id}')">Проверено</button>`:""}</div><div class="field"><label>Структура объекта</label><div class="row"><select ${edit?"":"disabled"} onchange="setTree('${row.id}','object',this.value)">${Object.keys(TREE).map(n=>`<option value="${n}" ${row.object===n?"selected":""}>${n}</option>`).join("")}</select><select ${edit?"":"disabled"} onchange="setTree('${row.id}','building',this.value)">${Object.keys(om).map(n=>`<option value="${n}" ${row.building===n?"selected":""}>${n}</option>`).join("")}</select><select ${edit?"":"disabled"} onchange="setTree('${row.id}','floor',this.value)">${Object.keys(bm).map(n=>`<option value="${n}" ${row.floor===n?"selected":""}>${n}</option>`).join("")}</select><select ${edit?"":"disabled"} onchange="autoSave('${row.id}','zone',this.value)">${zones.map(n=>`<option value="${n}" ${row.zone===n?"selected":""}>${n}</option>`).join("")}</select></div></div><div class="filters" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px"><div class="field"><label>Вид работ</label><input value="${esc(row.workType)}" ${edit?"":"disabled"} oninput="autoSave('${row.id}','workType',this.value)"></div><div class="field"><label>Ответственный / подрядчик</label><input value="${esc(row.responsible)}" ${edit?"":"disabled"} oninput="autoSave('${row.id}','responsible',this.value)"></div><div class="field"><label>Плановая дата</label><input type="date" value="${row.plannedDate||""}" ${edit?"":"disabled"} onchange="autoSave('${row.id}','plannedDate',this.value)"></div><div class="field"><label>Фактическая дата</label><input type="date" value="${row.actualDate||""}" ${edit?"":"disabled"} onchange="autoSave('${row.id}','actualDate',this.value)"></div><div class="field"><label>Статус</label><select ${edit?"":"disabled"} onchange="autoSave('${row.id}','status',this.value)">${STATUS.map(o=>`<option value="${o.value}" ${row.status===o.value?"selected":""}>${o.label}</option>`).join("")}</select></div><div class="field"><label>Приоритет</label><select ${edit?"":"disabled"} onchange="autoSave('${row.id}','priority',this.value)">${PRIORITY.map(o=>`<option value="${o.value}" ${row.priority===o.value?"selected":""}>${o.label}</option>`).join("")}</select></div><div class="field"><label>% готовности</label><input type="range" min="0" max="100" value="${row.progress}" ${edit?"":"disabled"} oninput="document.getElementById('p-${row.id}').value=this.value;autoSave('${row.id}','progress',Number(this.value))"><output id="p-${row.id}">${row.progress}</output></div><div class="field"><label>Подпись проверки</label><input value="${row.verifiedBy?`${row.verifiedBy} • ${fmt(row.verifiedAt,1)}`:"Не подтверждено"}" disabled></div><div class="field" style="grid-column:1/-1"><label>Комментарий</label><textarea ${edit?"":"disabled"} oninput="autoSave('${row.id}','comment',this.value)">${esc(row.comment)}</textarea></div></div></div>${mediaPanel(row,"photosBefore","Фото до")}${mediaPanel(row,"photosAfter","Фото после")}${mediaPanel(row,"schemes","Схемы и планы")}${docPanel(row)}</div><div class="side"><div class="panel"><div class="head"><div><h3>Чат по записи</h3><div class="muted">Инженер, прораб, подрядчик и менеджер в одной ленте.</div></div></div><div class="chat">${row.chat.length?row.chat.map(m=>`<div class="item"><header><strong>${esc(m.user)}</strong><span class="tiny">${esc(m.role)} • ${fmt(m.timestamp,1)}</span></header><div>${esc(m.message)}</div></div>`).join(""):`<div class="empty">Сообщений пока нет</div>`}</div>${me()?`<div style="margin-top:14px"><textarea id="chat-${row.id}" placeholder="Напишите комментарий по этапу"></textarea><div class="toolbar" style="margin-top:10px"><button class="btn primary" onclick="sendChat('${row.id}')">Отправить</button></div></div>`:""}</div><div class="panel"><div class="head"><div><h3>История изменений</h3><div class="muted">Кто и что поменял: статус, даты, комментарии, фото, документы.</div></div></div><div class="hist">${row.history.slice().reverse().map(i=>`<div class="item"><header><strong>${esc(i.user)}</strong><span class="tiny">${fmt(i.timestamp,1)}</span></header><div>${esc(i.action)}</div><div class="tiny">Поле: ${esc(i.field)} ${i.from||i.to?`• ${esc(String(i.from||"—"))} → ${esc(String(i.to||"—"))}`:""}</div></div>`).join("")}</div></div></div></div></div>`}
+function tableView(){const v=visible(),rows=v.rows,all=v.all,total=v.total,pg=pag(total),sel=rowById(S.selected)||rows[0]||null,st=stats(all);return `<section class="workspace"><article class="panel table-panel"><div class="print-only"><h2>ООО "Utech" — Контроль стадий строительства</h2><div>${fmt(now(),1)}</div></div><div class="head"><div><h3>Журнал этапов</h3><div class="muted">Excel-подобная таблица с ролями, медиа, документами, отчетами и облаком.</div></div><div class="toolbar"><button class="btn primary" ${readOnly()?"disabled":""} onclick="addRow()">Добавить строку</button><button class="btn" onclick="exportCsv(visible().all)">Экспорт CSV</button><button class="btn" onclick="window.print()">Печать / PDF</button><button class="btn" onclick="backup()">Backup</button><label class="btn">Restore<input type="file" class="hide" onchange="if(this.files[0]) restore(this.files[0])"></label></div></div><div class="filters"><div class="field"><label>Поиск</label><input value="${esc(S.filters.search)}" oninput="setFilter('search',this.value)" placeholder="Объект, зона, подрядчик, комментарий"></div><div class="field"><label>Объект</label><select onchange="setFilter('object',this.value)"><option value="">Все</option>${objectOptions().map(n=>`<option value="${n}" ${S.filters.object===n?"selected":""}>${n}</option>`).join("")}</select></div><div class="field"><label>Статус</label><select onchange="setFilter('status',this.value)"><option value="">Все</option>${STATUS.map(o=>`<option value="${o.value}" ${S.filters.status===o.value?"selected":""}>${o.label}</option>`).join("")}</select></div><div class="field"><label>Ответственный</label><select onchange="setFilter('responsible',this.value)"><option value="">Все</option>${respOptions().map(n=>`<option value="${n}" ${S.filters.responsible===n?"selected":""}>${n}</option>`).join("")}</select></div><div class="field"><label>План от</label><input type="date" value="${S.filters.dateFrom}" onchange="setFilter('dateFrom',this.value)"></div><div class="field"><label>План до</label><input type="date" value="${S.filters.dateTo}" onchange="setFilter('dateTo',this.value)"></div></div><div class="toolbar" style="margin-bottom:14px"><button class="btn ${S.filters.problemsOnly?"primary":"warn"}" onclick="setFilter('problemsOnly',${!S.filters.problemsOnly})">Только проблемные</button><button class="btn" onclick="resetFilters()">Сбросить фильтры</button><span class="chip">Завершено: ${st.completed}</span><span class="chip">В работе: ${st.inProgress}</span><span class="chip">Средняя готовность: ${st.avg}%</span></div><div class="wrap"><table><thead><tr>${[["number","№"],["object","Объект"],["building","Корпус / секция"],["floor","Этаж"],["zone","Зона / помещение"],["workType","Вид работ"],["responsible","Подрядчик / ответственный"],["plannedDate","Плановая дата"],["actualDate","Фактическая дата"],["status","Статус"],["progress","% готовности"],["priority","Приоритет"],["comment","Комментарий"],["photosBefore","Фото до"],["photosAfter","Фото после"],["schemes","Схема"],["documents","Документы"],["updatedAt","Последнее обновление"],["actions","Действия"]].map(([k,l])=>`<th ${k!=="actions"?`class="sortable" data-o="${S.sort.key===k?(S.sort.dir==="asc"?"↑":"↓"):"↕"}" onclick="sortBy('${k}')"`:""}>${l}</th>`).join("")}</tr></thead><tbody>${rows.length?rows.map(r=>{const f=flags(r);return `<tr class="${f.overdue?"over":""} ${f.problem?"problem":""}"><td><strong>${r.number}</strong></td><td><div class="stack"><strong>${esc(r.object)}</strong><span class="tiny">${esc(r.building)}</span></div></td><td>${esc(r.building)}</td><td>${esc(r.floor)}</td><td><button class="btn" onclick="openRow('${r.id}')">${esc(r.zone)}</button></td><td>${canEdit(r)?`<input value="${esc(r.workType)}" oninput="autoSave('${r.id}','workType',this.value)">`:esc(r.workType)}</td><td>${canEdit(r)?`<input value="${esc(r.responsible)}" oninput="autoSave('${r.id}','responsible',this.value)">`:esc(r.responsible||"—")}</td><td>${canEdit(r)?`<input type="date" value="${r.plannedDate||""}" onchange="autoSave('${r.id}','plannedDate',this.value)">`:fmt(r.plannedDate)}</td><td>${canEdit(r)?`<input type="date" value="${r.actualDate||""}" onchange="autoSave('${r.id}','actualDate',this.value)">`:fmt(r.actualDate)}</td><td>${canEdit(r)?`<select onchange="autoSave('${r.id}','status',this.value)">${STATUS.map(o=>`<option value="${o.value}" ${r.status===o.value?"selected":""}>${o.label}</option>`).join("")}</select>`:`<span class="badge status-${r.status}">${statusLabel(r.status)}</span>`}</td><td><div class="stack">${canEdit(r)?`<input type="range" min="0" max="100" value="${r.progress}" oninput="autoSave('${r.id}','progress',Number(this.value))">`:""}<div class="progress"><span style="width:${r.progress}%"></span></div><span class="tiny">${r.progress}%</span></div></td><td>${canEdit(r)?`<select onchange="autoSave('${r.id}','priority',this.value)">${PRIORITY.map(o=>`<option value="${o.value}" ${r.priority===o.value?"selected":""}>${o.label}</option>`).join("")}</select>`:`<span class="prio priority-${r.priority}">${prioLabel(r.priority)}</span>`}</td><td>${canEdit(r)?`<textarea oninput="autoSave('${r.id}','comment',this.value)">${esc(r.comment)}</textarea>`:`<div class="tiny">${esc(r.comment||"—")}</div>`}</td><td>${r.photosBefore[0]?`<div class="thumb" style="width:56px;height:56px"><img src="${r.photosBefore[0].thumb}" loading="lazy" onclick="openModal('image',{src:'${r.photosBefore[0].full}'})"></div>`:`<span class="tiny">—</span>`}</td><td>${r.photosAfter[0]?`<div class="thumb" style="width:56px;height:56px"><img src="${r.photosAfter[0].thumb}" loading="lazy" onclick="openModal('image',{src:'${r.photosAfter[0].full}'})"></div>`:`<span class="tiny">${flags(r).missing?"Нет фото":"—"}</span>`}</td><td>${r.schemes[0]?`<div class="thumb" style="width:56px;height:56px"><img src="${r.schemes[0].thumb}" loading="lazy" onclick="openModal('image',{src:'${r.schemes[0].full}'})"></div>`:`<span class="tiny">—</span>`}</td><td><span class="tiny">${r.documents.length} файл(ов)</span></td><td><div class="stack"><span>${fmt(r.updatedAt,1)}</span><span class="tiny">${esc(r.updatedBy||"—")}</span></div></td><td><div class="toolbar"><button class="btn" onclick="openRow('${r.id}')">Открыть</button>${canDelete(r)?`<button class="btn danger" onclick="delRow('${r.id}')">Удалить</button>`:""}</div></td></tr>`}).join(""):`<tr><td colspan="19"><div class="empty">По текущим фильтрам записи не найдены</div></td></tr>`}</tbody></table></div><div class="pager"><button class="btn" onclick="pageBy(-1)" ${pg.current<=1?"disabled":""}>‹</button><span class="chip">Страница ${pg.current} / ${pg.pages}</span><button class="btn" onclick="pageBy(1)" ${pg.current>=pg.pages?"disabled":""}>›</button></div></article><aside class="side">${reminders(all)}${zoneMap(all)}${cloudCard()}${sel?`<div class="panel"><div class="head"><div><h3>Быстрый обзор</h3><div class="muted">Выбрана строка #${sel.number}</div></div><button class="btn" onclick="openRow('${sel.id}')">Подробно</button></div><div class="stack"><div><strong>${esc(sel.object)}</strong> / ${esc(sel.zone)}</div><span class="badge status-${sel.status}">${statusLabel(sel.status)}</span><span class="prio priority-${sel.priority}">${prioLabel(sel.priority)}</span><div class="progress"><span style="width:${sel.progress}%"></span></div><div class="tiny">${esc(sel.comment||"Комментарий не заполнен")}</div></div></div>`:""}</aside></section>`}
+function topBar(){const u=me(),syncClass=S.cloud.status==="error"?"err":S.cloud.status==="syncing"?"wait":"ok";return `<header class="topbar"><div><div class="brand"><div class="helmet"><i></i><b></b></div><div><div class="brand-title"><h1>Utech</h1></div><p>Контроль стадий строительства</p></div></div>${sectionTabs()}</div><div class="head-actions"><span class="sync ${syncClass}">Облако: ${S.cloud.enabled?(S.cloud.status||"idle"):"выкл."}</span>${u?`<span class="profile-pill"><span class="avatar">${esc((u.name||"U").slice(0,1))}</span><span class="tiny">${esc(u.name)} • ${role(u.role).label}</span></span><button class="btn primary" onclick="logout()">${icon("user")}Выйти</button>`:`<span class="badge">Гость • только просмотр</span><button class="btn primary" onclick="openModal('auth')">${icon("user")}Войти</button>`}</div></header>`}
+function modals(){if(!S.modal)return"";let c="";if(S.modal==="welcome")c=`<div class="modal-card">${welcomeCard()}</div>`;if(S.modal==="register")c=`<div class="modal-card">${registerCard()}</div>`;if(S.modal==="auth")c=`<div class="modal-card">${authCard()}</div>`;if(S.modal==="detail")c=detailModal(rowById(S.payload?.id));if(S.modal==="image")c=`<div class="full" onclick="closeModal()"><img src="${S.payload?.src||""}" alt="Просмотр изображения"></div>`;if(S.modal==="report")c=`<div class="modal-card"><div class="head"><div><h3>${esc(S.payload.title)}</h3><div class="muted">PDF: используйте печать браузера. Excel: CSV-экспорт доступен.</div></div><button class="btn" onclick="closeModal()">Закрыть</button></div><div class="reports"><div class="report"><pre style="white-space:pre-wrap;margin:0;font-family:inherit">${esc(S.payload.text)}</pre></div></div><div class="toolbar" style="margin-top:16px"><button class="btn primary" onclick="window.print()">Печать / PDF</button><button class="btn" onclick="exportCsv(visible().all,'utech-report.csv')">Excel / CSV</button></div></div>`;const cl=S.modal==="image"?"overlay":"modal";return `<div class="${cl} open" onclick="if(event.target===this)closeModal()">${c}</div>`}
+function skeletonView(){return `<div class="app"><div class="shell">${sideNav()}<div class="content"><header class="topbar"><div class="brand"><div class="helmet"><i></i><b></b></div><div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-line" style="width:180px"></div></div></div></header><section class="stats">${Array.from({length:5}).map(()=>`<article class="skeleton-card"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-value"></div><div class="skeleton skeleton-line" style="width:70%"></div></article>`).join("")}</section><section class="panel skeleton-table">${Array.from({length:6}).map(()=>`<div class="skeleton-row"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line"></div></div>`).join("")}</section></div></div></div>`}
+function bindDrops(){document.querySelectorAll('.drop').forEach(z=>{z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('drag')});z.addEventListener('dragleave',()=>z.classList.remove('drag'));z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('drag');uploadMedia(z.dataset.row,e.dataTransfer.files,z.dataset.kind)})})}
+function render(){if(S.loading){app.innerHTML=skeletonView();return}const all=visible().all,st=stats(all);app.innerHTML=`<div class="app"><div class="shell">${sideNav()}<div class="content">${topBar()}${hero(st)}${statCards(st)}${dash(all)}<div class="${S.view==="workspace"?"":"hide"}">${tableView()}</div></div></div></div>${modals()}<div class="toasts">${S.toasts.map(t=>`<div class="toast ${t.type==="err"?"err":""}">${esc(t.message)}</div>`).join("")}</div>`;bindDrops()}
+function focusZone(z){S.filters.search=z;S.view="workspace";S.page=1;render()} function pageBy(d){S.page=Math.max(1,S.page+d);render()} function sendChat(id){const el=document.getElementById(`chat-${id}`);if(!el)return;const msg=el.value.trim();if(!msg)return;addChat(id,msg)} function onLogin(e){e.preventDefault();login(new FormData(e.target));if(me())closeModal()} function onRegister(e){e.preventDefault();registerUser(new FormData(e.target))} function toggleContractorField(value){const el=document.getElementById("contractorField");if(el)el.style.display=value==="contractor"?"grid":"none"}
+function toggleCloud(v){S.cloud.enabled=v;saveCloudConfig();render()} function setCloudField(k,v){S.cloud[k]=v;saveCloudConfig()} const onMedia=(id,kind,files)=>uploadMedia(id,files,kind),onDoc=(id,files)=>uploadDocs(id,files);
+load();if(!S.session&&!localStorage.getItem(STORAGE_KEYS.guest))S.modal="welcome";render();setTimeout(()=>{S.loading=false;render()},700);if(S.cloud.enabled&&S.cloud.endpoint){cloudFetch();setInterval(()=>{cloudFetch()},POLL_MS)}
+Object.assign(window,{setView,theme,sortBy,setFilter,addRow,delRow,logout,preset,openModal,closeModal,autoSave,pageBy,verify,openRow,focusZone,onLogin,onRegister,onMedia,onDoc,delMedia,delDoc,sendChat,exportCsv,backup,restore,report,resetFilters,setTree,visible,cloudFetch,cloudSave,toggleCloud,setCloudField,continueAsGuest,toggleContractorField});
+</script>
+</body>
+</html>
